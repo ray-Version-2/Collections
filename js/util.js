@@ -35,10 +35,24 @@ export function debounce(fn, ms) {
 let toastTimer;
 export function toast(message, kind = "") {
   const el = $("#toast");
+  // 提示要蓋在所有視窗（掃描、編輯）上面，不然會被擋住看不到
+  if (typeof el.showPopover === "function") {
+    if (!el.hasAttribute("popover")) el.setAttribute("popover", "manual");
+    if (el.matches(":popover-open")) el.hidePopover();
+    el.showPopover(); // 重新打開，才會排到最新開的視窗上面
+  } else {
+    const host = [...document.querySelectorAll("dialog[open]")].pop() ?? document.body;
+    if (el.parentElement !== host) host.append(el);
+  }
   el.textContent = message;
   el.className = `toast show ${kind}`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.className = "toast"), kind === "error" ? 6000 : 3000);
+  toastTimer = setTimeout(() => {
+    el.className = "toast";
+    toastTimer = setTimeout(() => {
+      if (el.matches?.(":popover-open")) el.hidePopover();
+    }, 250);
+  }, kind === "error" ? 6000 : 3000);
 }
 
 export function formatDate(iso) {

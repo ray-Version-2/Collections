@@ -7,7 +7,7 @@ import {
   lookupBook, bookSourceOrder, searchMusicBrainz, resolveMusicBrainzCover,
   searchDiscogs, discogsCover, externalSearchLinks,
 } from "./lookup.js";
-import { Scanner } from "./scanner.js";
+import { Scanner, decodeImageFile } from "./scanner.js";
 import { compressImage } from "./image.js";
 import { downloadCsv } from "./csv.js";
 
@@ -347,9 +347,11 @@ let scanner = null;
 async function openScanner() {
   state.fromScan = true;
   const dlg = $("#scanner");
-  $("#manual-code").value = "";
+  if (!dlg.open) $("#manual-code").value = "";
   $("#btn-torch").hidden = true;
+  $("#btn-torch").classList.remove("active");
   $("#btn-flip").hidden = true;
+  $("#btn-zoom").hidden = true;
   $(".scan-view").classList.remove("no-camera");
   if (!dlg.open) dlg.showModal();
   scanner ??= new Scanner($("#scan-video"), {
@@ -363,12 +365,77 @@ async function openScanner() {
   try {
     await scanner.start();
     if (!dlg.open) return scanner.stop();
-    $("#btn-torch").hidden = !scanner.canTorch;
+    showScanTools();
     $("#btn-flip").hidden = (await scanner.cameras()).length < 2;
   } catch (e) {
     $("#scan-status").textContent = errMessage(e);
     $(".scan-view").classList.add("no-camera");
   }
+}
+
+function showScanTools() {
+  $("#btn-torch").hidden = !scanner.canTorch;
+  $("#btn-torch").classList.toggle("active", scanner.torchOn);
+  const zoomBtn = $("#btn-zoom");
+  zoomBtn.hidden = !scanner.zoomInfo;
+  zoomBtn.textContent = `放大 ${formatZoom(scanner.zoomLevel)}`;
+}
+
+function formatZoom(z) {
+  return `${Math.round(z * 10) / 10}×`;
+}
+
+// 點畫面重新對焦
+async function tapToFocus(e) {
+  if (!scanner?.stream || $(".scan-view").classList.contains("no-camera")) return;
+  const video = $("#scan-video");
+  const rect = video.getBoundingClientRect();
+  const vw = video.videoWidth || rect.width;
+  const vh = video.videoHeight || rect.height;
+  // 影片是 object-fit: cover，要換算成整張畫面上的位置（0～1）
+  const scale = Math.max(rect.width / vw, rect.height / vh);
+  const dx = (rect.width - vw * scale) / 2;
+  const dy = (rect.height - vh * scale) / 2;
+  const x = Math.min(1, Math.max(0, (e.clientX - rect.left - dx) / (vw * scale)));
+  const y = Math.min(1, Math.max(0, (e.clientY - rect.top - dy) / (vh * scale)));
+  const ok = await scanner.focusAt(x, y);
+  if (!ok) {
+    toast("這支手機不能從網頁手動對焦，可以拿遠一點或改用「拍照辨識」");
+    return;
+  }
+  const ring = $("#focus-ring");
+  const view = $(".scan-view").getBoundingClientRect();
+  ring.style.left = `${e.clientX - view.left}px`;
+  ring.style.top = `${e.clientY - view.top}px`;
+  ring.hidden = false;
+  ring.classList.remove("pop");
+  void ring.offsetWidth; // 讓動畫重新開始
+  ring.classList.add("pop");
+  clearTimeout(tapToFocus.timer);
+  tapToFocus.timer = setTimeout(() => (ring.hidden = true), 900);
+}
+
+// 用手機內建相機拍一張，再從照片找條碼
+async function scanFromPhoto(e) {
+  const input = e.target;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return openScanner();
+  $(".scan-view").classList.add("no-camera");
+  $("#scan-status").textContent = "辨識照片中…";
+  try {
+    const code = await decodeImageFile(file);
+    if (code) {
+      vibrate(80);
+      closeScanner();
+      handleCode(code);
+      return;
+    }
+    toast("照片裡找不到條碼。請讓條碼清楚、佔畫面一半左右再拍一次", "error");
+  } catch (err) {
+    toast(errMessage(err), "error");
+  }
+  if ($("#scanner").open) openScanner();
 }
 
 function closeScanner() {
@@ -950,6 +1017,9 @@ function bindEvents() {
 
   // 掃描視窗
   $("#scanner").addEventListener("close", () => scanner?.stop());
+  $("#scanner").addEventListener("click", (e) => {
+    if (e.target.closest("[data-close]")) closeScanner();
+  });
   $("#manual-form").addEventListener("submit", submitManualCode);
   $("#btn-torch").addEventListener("click", async () => {
     try {
@@ -962,9 +1032,24 @@ function bindEvents() {
   $("#btn-flip").addEventListener("click", async () => {
     try {
       await scanner.switchCamera();
+      showScanTools();
     } catch (e) {
       $("#scan-status").textContent = errMessage(e);
     }
+  });
+  $("#btn-zoom").addEventListener("click", async () => {
+    const z = await scanner.cycleZoom();
+    $("#btn-zoom").textContent = `放大 ${formatZoom(z)}`;
+  });
+  $(".scan-view").addEventListener("click", tapToFocus);
+  // 開內建相機前先把網頁的鏡頭關掉，不然內建相機可能打不開
+  $("#btn-photo").addEventListener("click", () => {
+    scanner?.stop();
+    $("#scan-status").textContent = "等你拍照…";
+  });
+  $("#scan-photo").addEventListener("change", scanFromPhoto);
+  $("#scan-photo").addEventListener("cancel", () => {
+    if ($("#scanner").open) openScanner();
   });
 
   // 下方面板

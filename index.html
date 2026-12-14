@@ -103,18 +103,21 @@
     <div class="scan-view">
       <video id="scan-video" playsinline muted></video>
       <div class="scan-frame" aria-hidden="true"></div>
+      <div id="focus-ring" class="focus-ring" aria-hidden="true" hidden></div>
       <p id="scan-status" class="scan-status">開啟相機中…</p>
     </div>
     <div class="scan-tools">
+      <button id="btn-zoom" class="btn secondary" type="button" hidden aria-label="切換放大倍數">放大 1×</button>
       <button id="btn-torch" class="btn secondary" type="button" hidden><svg><use href="#i-torch"/></svg>手電筒</button>
       <button id="btn-flip" class="btn secondary" type="button" hidden><svg><use href="#i-flip"/></svg>切換鏡頭</button>
+      <label id="btn-photo" class="btn secondary"><svg><use href="#i-camera"/></svg>拍照辨識<input id="scan-photo" type="file" accept="image/*" capture="environment" hidden></label>
     </div>
     <form id="manual-form" class="scan-manual" autocomplete="off">
       <label class="visually-hidden" for="manual-code">手動輸入條碼</label>
       <input id="manual-code" inputmode="numeric" placeholder="或手動輸入條碼（ISBN／EAN／UPC）" enterkeyhint="search">
       <button class="btn primary" type="submit">查詢</button>
     </form>
-    <p class="scan-hint">書請掃 978 開頭的 ISBN 條碼；CD、黑膠掃背面的條碼。電腦鏡頭對不到焦時，直接輸入數字比較快。</p>
+    <p class="scan-hint">手機離條碼約 15～20 公分，太近反而會糊。畫面糊時點一下畫面重新對焦，或按「拍照辨識」改用手機內建相機拍。書請掃 978 開頭的 ISBN 條碼；CD、黑膠掃背面的條碼。</p>
   </dialog>
 
   <!-- 通用的下方面板：查詢中、已經有了、選版本、詳細資料、選單 -->
