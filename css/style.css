@@ -299,6 +299,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   text-align: left;
   cursor: pointer;
   min-width: 0;
+  container-type: inline-size;
 }
 .card-title {
   font-size: 0.88rem;
@@ -318,7 +319,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .badge {
   position: absolute;
-  top: 6px;
+  /* 正方形封面在直的格子裡置中，上面空了 1/6 寬，標籤要跟著往下 */
+  top: calc(100cqw / 6 + 6px);
   left: 6px;
   padding: 1px 7px;
   border-radius: 6px;
@@ -328,6 +330,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--cd);
 }
 .badge.t-vinyl { background: var(--vinyl); }
+.items.square .badge { top: 6px; }
 
 .cover-box {
   position: relative;
@@ -375,6 +378,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cover-box.sm .ph span { display: none; }
 .cover-box.lg { width: min(100%, 240px); margin-inline: auto; }
 
+/* CD、黑膠的封面是正方形：在格子裡上下置中，不加灰底，也不裁成直的 */
+.cover-box.t-cd, .cover-box.t-vinyl { background: transparent; box-shadow: none; overflow: visible; }
+.cover-box.t-cd img, .cover-box.t-vinyl img,
+.cover-box.t-cd .ph, .cover-box.t-vinyl .ph {
+  inset: auto;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: inherit;
+  box-shadow: var(--shadow);
+  object-fit: cover;
+}
+/* 詳細資料、只看 CD 或黑膠時，格子本身就是正方形 */
+.cover-box.lg.t-cd, .cover-box.lg.t-vinyl, .items.square .cover-box { aspect-ratio: 1; }
+
 .items.list { display: flex; flex-direction: column; gap: 2px; }
 
 .row {
@@ -402,7 +423,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .row-meta { font-size: 0.78rem; }
 
-.empty {
+.empty-msg {
   padding: 48px 24px 140px;
   text-align: center;
   color: var(--muted);

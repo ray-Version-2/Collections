@@ -225,7 +225,9 @@ function render() {
 
   const list = visibleItems();
   const box = $("#items");
-  box.className = `items ${state.view}`;
+  // 只看 CD 或黑膠時，封面牆改成正方形格子
+  const square = state.view === "grid" && (state.filter === "cd" || state.filter === "vinyl");
+  box.className = `items ${state.view}${square ? " square" : ""}`;
   box.innerHTML = list.map(cardHtml).join("");
 
   const empty = $("#empty");
