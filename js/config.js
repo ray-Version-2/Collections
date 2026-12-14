@@ -9,7 +9,7 @@
 // =============================================================
 
 // Project URL，例如 "https://abcdefghijklmnop.supabase.co"
-export const SUPABASE_URL = "";
+export const SUPABASE_URL = "https://kodvadlnjujkzamuzcvn.supabase.co";
 
 // Publishable key，例如 "sb_publishable_xxxxxxxxxxxx"
-export const SUPABASE_PUBLISHABLE_KEY = "";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qtau5sQtmZzp88ANWiNc8w_gvRBvfeT";
