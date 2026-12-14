@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>我的收藏</title>
+  <meta name="description" content="個人的書、CD、黑膠收藏管理">
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- 圖示 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-scan" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 16l5-5 4 4 3-3 6 6"/></symbol>
+    <symbol id="i-torch" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 3h10v4l-3 4v10h-4V11L7 7z"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol>
+    <symbol id="i-cd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-vinyl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+  </svg>
+
+  <!-- 登入畫面 -->
+  <section id="view-login" class="login" hidden>
+    <div class="login-card">
+      <img src="icons/icon.svg" alt="" width="72" height="72">
+      <h1>我的收藏</h1>
+      <p class="muted">書、CD、黑膠，掃條碼就能整理</p>
+      <p id="login-message" class="notice" hidden></p>
+      <button id="btn-login" class="btn primary big" type="button">使用 Google 帳號登入</button>
+      <button id="btn-demo" class="btn text" type="button" hidden>先用示範模式看看</button>
+      <p id="demo-hint" class="muted small" hidden>示範模式的資料只存在這台裝置的瀏覽器，不會同步。</p>
+    </div>
+  </section>
+
+  <!-- 主畫面 -->
+  <section id="view-main" hidden>
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>我的收藏</h1>
+        <span id="total" class="muted"></span>
+      </div>
+      <button id="btn-menu" class="icon-btn" type="button" aria-label="選單"><svg><use href="#i-more"/></svg></button>
+    </header>
+    <p id="demo-banner" class="demo-banner" hidden>示範模式：資料只存在這台裝置</p>
+
+    <div class="toolbar">
+      <label class="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search" type="search" placeholder="搜尋書名、專輯、作者、歌手" autocomplete="off" enterkeyhint="search">
+      </label>
+      <div class="chips" role="group" aria-label="依類型篩選">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">全部 <span></span></button>
+        <button type="button" class="chip" data-filter="book" aria-pressed="false">書 <span></span></button>
+        <button type="button" class="chip" data-filter="cd" aria-pressed="false">CD <span></span></button>
+        <button type="button" class="chip" data-filter="vinyl" aria-pressed="false">黑膠 <span></span></button>
+      </div>
+      <div class="toolbar-row">
+        <label class="sort">
+          <span class="visually-hidden">排序</span>
+          <select id="sort">
+            <option value="added_desc">加入日期（新→舊）</option>
+            <option value="added_asc">加入日期（舊→新）</option>
+            <option value="title">名稱</option>
+            <option value="creator">作者／歌手</option>
+          </select>
+        </label>
+        <div class="seg" role="group" aria-label="顯示方式">
+          <button type="button" data-view="grid" aria-pressed="true" aria-label="封面牆"><svg><use href="#i-grid"/></svg>封面牆</button>
+          <button type="button" data-view="list" aria-pressed="false" aria-label="列表"><svg><use href="#i-list"/></svg>列表</button>
+        </div>
+      </div>
+    </div>
+
+    <main id="items" class="items grid" aria-live="polite"></main>
+    <div id="empty" class="empty" hidden></div>
+
+    <div class="actionbar">
+      <button id="btn-add" class="btn secondary" type="button"><svg><use href="#i-plus"/></svg>手動新增</button>
+      <button id="btn-scan" class="btn primary big" type="button"><svg><use href="#i-scan"/></svg>掃描條碼</button>
+    </div>
+  </section>
+
+  <!-- 掃描 -->
+  <dialog id="scanner" class="fullscreen" aria-labelledby="scanner-title">
+    <div class="scan-top">
+      <h2 id="scanner-title">掃描條碼</h2>
+      <button class="icon-btn" type="button" data-close aria-label="關閉"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="scan-view">
+      <video id="scan-video" playsinline muted></video>
+      <div class="scan-frame" aria-hidden="true"></div>
+      <p id="scan-status" class="scan-status">開啟相機中…</p>
+    </div>
+    <div class="scan-tools">
+      <button id="btn-torch" class="btn secondary" type="button" hidden><svg><use href="#i-torch"/></svg>手電筒</button>
+      <button id="btn-flip" class="btn secondary" type="button" hidden><svg><use href="#i-flip"/></svg>切換鏡頭</button>
+    </div>
+    <form id="manual-form" class="scan-manual" autocomplete="off">
+      <label class="visually-hidden" for="manual-code">手動輸入條碼</label>
+      <input id="manual-code" inputmode="numeric" placeholder="或手動輸入條碼（ISBN／EAN／UPC）" enterkeyhint="search">
+      <button class="btn primary" type="submit">查詢</button>
+    </form>
+    <p class="scan-hint">書請掃 978 開頭的 ISBN 條碼；CD、黑膠掃背面的條碼。電腦鏡頭對不到焦時，直接輸入數字比較快。</p>
+  </dialog>
+
+  <!-- 通用的下方面板：查詢中、已經有了、選版本、詳細資料、選單 -->
+  <dialog id="sheet" class="sheet">
+    <div id="sheet-body"></div>
+  </dialog>
+
+  <!-- 新增／編輯 -->
+  <dialog id="editor" class="sheet" aria-labelledby="editor-title">
+    <form id="edit-form" novalidate autocomplete="off">
+      <header class="sheet-head">
+        <h2 id="editor-title">新增收藏</h2>
+        <button class="icon-btn" type="button" data-close aria-label="關閉"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <div id="edit-notice" class="notice" hidden></div>
+
+      <div class="edit-cover">
+        <div class="cover-preview" id="cover-preview"></div>
+        <div class="cover-actions">
+          <label class="btn secondary"><svg><use href="#i-camera"/></svg>拍封面<input id="cover-camera" type="file" accept="image/*" capture="environment" hidden></label>
+          <label class="btn secondary"><svg><use href="#i-image"/></svg>選照片<input id="cover-file" type="file" accept="image/*" hidden></label>
+          <button id="cover-remove" class="btn text" type="button">移除封面</button>
+          <p id="cover-note" class="muted small"></p>
+        </div>
+      </div>
+
+      <fieldset class="seg type-seg">
+        <legend>類型</legend>
+        <label><input type="radio" name="type" value="book" checked><span><svg><use href="#i-book"/></svg>書</span></label>
+        <label><input type="radio" name="type" value="cd"><span><svg><use href="#i-cd"/></svg>CD</span></label>
+        <label><input type="radio" name="type" value="vinyl"><span><svg><use href="#i-vinyl"/></svg>黑膠</span></label>
+      </fieldset>
+
+      <label class="field"><span id="label-title">書名</span><input name="title" required maxlength="500"></label>
+      <label class="field"><span id="label-creator">作者</span><input name="creator" maxlength="500"></label>
+      <label class="field"><span id="label-publisher">出版社</span><input name="publisher" maxlength="300"></label>
+      <div class="field-row">
+        <label class="field"><span>出版年</span><input name="year" inputmode="numeric" maxlength="4" placeholder="例：2024"></label>
+        <label class="field"><span>條碼</span><input name="barcode" inputmode="numeric" maxlength="20"></label>
+      </div>
+      <label class="field"><span>版本說明</span><input name="edition" maxlength="300" placeholder="例：特別版、彩膠顏色"></label>
+      <label class="field"><span>備註</span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
+      <p id="edit-added" class="muted small" hidden></p>
+
+      <footer class="sheet-foot">
+        <button id="btn-delete" class="btn danger" type="button" hidden>刪除</button>
+        <span class="spacer"></span>
+        <button class="btn secondary" type="button" data-close>取消</button>
+        <button id="btn-save" class="btn primary" type="submit">儲存</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="notice">這個網頁需要開啟 JavaScript 才能使用。</p></noscript>
+</body>
+</html>
